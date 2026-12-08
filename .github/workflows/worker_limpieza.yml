@@ -1,0 +1,39 @@
+name: Worker Limpieza y Organizacion
+
+on:
+  schedule:
+    - cron: "0 */12 * * *"
+  workflow_dispatch:
+    inputs:
+      target_email:
+        description: "Correo de usuario específico (opcional)"
+        required: false
+        default: ""
+
+jobs:
+  limpieza-y-organizacion:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Instalar dependencias
+        run: pip install -r requirements.txt
+
+      - name: Ejecutar worker de limpieza y organización
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          CLAVE_CIFRADO_SISTEMA: ${{ secrets.CLAVE_CIFRADO_SISTEMA }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          SMTP_HOST: smtp.gmail.com
+          SMTP_PORT: "465"
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          TARGET_EMAIL: ${{ inputs.target_email }}
+        run: python worker.py
