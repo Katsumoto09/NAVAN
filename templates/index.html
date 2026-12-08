@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AntSwarm Clean &amp; Organize — Sistema Multiusuario</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --panel: #131c31;
+      --panel-alt: #0f172a;
+      --border: #26344f;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --primary: #22c55e;
+      --primary-hover: #16a34a;
+      --danger: #ef4444;
+      --warn: #f59e0b;
+      --info: #38bdf8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding: 2rem 1rem;
+    }
+
+    .app-shell {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    .top-header {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .top-header h1 {
+      font-size: 1.5rem;
+      color: var(--primary);
+      margin-bottom: 0.35rem;
+    }
+
+    .top-header p {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .tab-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.5rem;
+      margin-bottom: 1.25rem;
+    }
+
+    @media (max-width: 700px) {
+      .tab-bar {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .tab-btn {
+      background: var(--panel);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 0.7rem 0.85rem;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #052e16;
+      border-color: var(--primary);
+    }
+
+    .tab-section {
+      display: none;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.5rem;
+    }
+
+    .tab-section.active {
+      display: block;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    @media (max-width: 640px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field {
+      margin-bottom: 1rem;
+    }
+
+    label {
+      display: block;
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-bottom: 0.35rem;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      background: var(--panel-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 0.65rem 0.75rem;
+      font-size: 0.94rem;
+    }
+
+    textarea {
+      min-height: 82px;
+      resize: vertical;
+    }
+
+    .btn {
+      background: var(--primary);
+      color: #052e16;
+      border: none;
+      border-radius: 7px;
+      padding: 0.7rem 1.2rem;
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+    }
+
+    .btn:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-warn {
+      background: var(--warn);
+      color: #1e1b08;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #ffffff;
+    }
+
+    .actions-row {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-top: 0.5rem;
+    }
+
+    .feedback {
+      margin-top: 1rem;
+      padding: 0.85rem 1rem;
+      border-radius: 7px;
+      background: var(--panel-alt);
+      border-left: 4px solid var(--info);
+      font-size: 0.9rem;
+      display: none;
+      white-space: pre-wrap;
+    }
+
+    .status-card {
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+      margin-top: 1rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1rem;
+      font-size: 0.86rem;
+    }
+
+    th, td {
+      padding: 0.65rem;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      color: var(--muted);
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 0.2rem 0.55rem;
+      border-radius: 5px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      background: var(--border);
+    }
+
+    .pill-EXITO {
+      background: #14532d;
+      color: #86efac;
+    }
+
+    .pill-ERROR {
+      background: #7f1d1d;
+      color: #fca5a5;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-header">
+      <h1>AntSwarm Clean &amp; Organize</h1>
+      <p>Organización inteligente inspirada en colonias de hormigas, auditoría web con Playwright, resumen con Gemini y alertas por correo.</p>
+    </header>
+
+    <nav class="tab-bar" aria-label="Secciones principales">
+      <button type="button" class="tab-btn active" data-tab="sec-registro">1. Registro / Preferencias</button>
+      <button type="button" class="tab-btn" data-tab="sec-estado">2. Estado e Historial</button>
+      <button type="button" class="tab-btn" data-tab="sec-cuenta">3. Pausar / Eliminar</button>
+      <button type="button" class="tab-btn" data-tab="sec-manual">4. Verificar Ya</button>
+    </nav>
+
+    <!-- (a) Registrar o actualizar usuario/credenciales/preferencias -->
+    <section id="sec-registro" class="tab-section active">
+      <form id="form-suscriptor">
+        <div class="grid-2">
+          <div class="field">
+            <label for="reg-email">Correo electrónico *</label>
+            <input type="email" id="reg-email" required placeholder="usuario@dominio.com" />
+          </div>
+          <div class="field">
+            <label for="reg-nombre">Nombre o alias</label>
+            <input type="text" id="reg-nombre" placeholder="Nombre del suscriptor" />
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="reg-ruta">Carpeta o ruta objetivo (exploración de hormigas)</label>
+            <input type="text" id="reg-ruta" value="~/Downloads" />
+          </div>
+          <div class="field">
+            <label for="reg-modelo">Modelo Google Gemini</label>
+            <input type="text" id="reg-modelo" value="gemini-3.5-flash-lite" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="reg-url">URL del portal o fuente a revisar con Playwright *</label>
+          <input type="url" id="reg-url" required placeholder="https://ejemplo.edu/avisos" />
+        </div>
+
+        <div class="field">
+          <label for="reg-credencial">Credencial o token adicional (cifrado con AES-256-CBC)</label>
+          <input type="password" id="reg-credencial" placeholder="Opcional; déjalo vacío si no deseas cambiarlo" />
+        </div>
+
+        <div class="field">
+          <label for="reg-reglas">Reglas de resumen, orden y alerta</label>
+          <textarea id="reg-reglas">Agrupa archivos por categoría especializada, alerta duplicados movidos a cuarentena y resume las novedades de la fuente web.</textarea>
+        </div>
+
+        <button type="submit" class="btn">Guardar y Cifrar Configuración</button>
+      </form>
+      <div id="fb-registro" class="feedback"></div>
+    </section>
+
+    <!-- (b) Consultar último estado e historial reciente -->
+    <section id="sec-estado" class="tab-section">
+      <div class="field">
+        <label for="estado-email">Correo del suscriptor</label>
+        <div class="actions-row">
+          <input type="email" id="estado-email" placeholder="usuario@dominio.com" style="flex:1;min-width:220px;" />
+          <button type="button" id="btn-consultar" class="btn">Consultar Estado</button>
+        </div>
+      </div>
+      <div id="fb-estado" class="feedback"></div>
+      <div id="detalle-estado"></div>
+    </section>
+
+    <!-- (c) Pausar o eliminar cuenta -->
+    <section id="sec-cuenta" class="tab-section">
+      <div class="field">
+        <label for="cuenta-email">Correo del suscriptor</label>
+        <input type="email" id="cuenta-email" placeholder="usuario@dominio.com" />
+      </div>
+      <div class="actions-row">
+        <button type="button" id="btn-pausar" class="btn btn-warn">Pausar Cuenta</button>
+        <button type="button" id="btn-reanudar" class="btn">Reactivar Cuenta</button>
+        <button type="button" id="btn-eliminar" class="btn btn-danger">Eliminar Cuenta</button>
+      </div>
+      <div id="fb-cuenta" class="feedback"></div>
+    </section>
+
+    <!-- (d) Disparar ejecución manual inmediata ("Verificar ya") -->
+    <section id="sec-manual" class="tab-section">
+      <p style="color:var(--muted);margin-bottom:1rem;">
+        Dispara inmediatamente el workflow programado en GitHub Actions mediante <code>workflow_dispatch</code>.
+      </p>
+      <div class="field">
+        <label for="manual-email">Correo objetivo (opcional; vacío ejecuta para activos)</label>
+        <input type="email" id="manual-email" placeholder="usuario@dominio.com" />
+      </div>
+      <button type="button" id="btn-verificar-ya" class="btn">Verificar ya</button>
+      <div id="fb-manual" class="feedback"></div>
+    </section>
+  </div>
+
+  <script>
+    const tabButtons = document.querySelectorAll(".tab-btn");
+    const tabSections = document.querySelectorAll(".tab-section");
+
+    tabButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        tabButtons.forEach((b) => b.classList.remove("active"));
+        tabSections.forEach((s) => s.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    function mostrarFeedback(elId, texto, esError = false) {
+      const box = document.getElementById(elId);
+      box.style.display = "block";
+      box.style.borderLeftColor = esError ? "#ef4444" : "#22c55e";
+      box.textContent = texto;
+    }
+
+    document.getElementById("form-suscriptor").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const body = {
+        email: document.getElementById("reg-email").value,
+        nombre: document.getElementById("reg-nombre").value,
+        ruta_objetivo: document.getElementById("reg-ruta").value,
+        modelo_ia: document.getElementById("reg-modelo").value,
+        url_fuente: document.getElementById("reg-url").value,
+        credencial: document.getElementById("reg-credencial").value,
+        reglas_resumen: document.getElementById("reg-reglas").value,
+      };
+      const res = await fetch("/api/suscriptores", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        mostrarFeedback("fb-registro", data.error || "Error al guardar.", true);
+        return;
+      }
+      document.getElementById("reg-credencial").value = "";
+      mostrarFeedback("fb-registro", data.mensaje, false);
+    });
+
+    document.getElementById("btn-consultar").addEventListener("click", async () => {
+      const email = encodeURIComponent(document.getElementById("estado-email").value.trim());
+      const res = await fetch(`/api/estado?email=${email}`);
+      const data = await res.json();
+      const cont = document.getElementById("detalle-estado");
+      if (!res.ok) {
+        cont.innerHTML = "";
+        mostrarFeedback("fb-estado", data.error || "Error al consultar.", true);
+        return;
+      }
+      document.getElementById("fb-estado").style.display = "none";
+      const u = data.usuario;
+      const filas = (data.historial || []).map((h) => `
+        <tr>
+          <td>${new Date(h.fecha_ejecucion).toLocaleString()}</td>
+          <td><span class="pill pill-${h.estado}">${h.estado}</span></td>
+          <td>+${h.archivos_organizados} org / ${h.duplicados_cuarentena} cuar</td>
+          <td>${h.correo_enviado ? "Sí" : "No"}</td>
+          <td>${h.resumen_ia || h.detalle_error || ""}</td>
+        </tr>
+      `).join("");
+
+      cont.innerHTML = `
+        <div class="status-card">
+          <strong>Suscriptor:</strong> ${u.nombre} (${u.email}) —
+          <strong>Estado:</strong> ${u.activo ? "ACTIVO" : "PAUSADO"} —
+          <strong>Último resultado:</strong> ${u.ultimo_estado}<br/>
+          <strong>Ruta:</strong> <code>${u.ruta_objetivo}</code> | <strong>Fuente:</strong> <code>${u.url_fuente}</code><br/>
+          <p style="margin-top:0.5rem;color:var(--muted);">${u.ultimo_resumen || "Sin resúmenes aún."}</p>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Estado</th>
+              <th>Limpieza</th>
+              <th>Correo</th>
+              <th>Resumen / Detalle</th>
+            </tr>
+          </thead>
+          <tbody>${filas || '<tr><td colspan="5">Sin ejecuciones registradas.</td></tr>'}</tbody>
+        </table>
+      `;
+    });
+
+    async function ejecutarAccionCuenta(accion) {
+      const email = document.getElementById("cuenta-email").value.trim();
+      if (accion === "eliminar" && !confirm("¿Eliminar permanentemente esta cuenta y su historial?")) {
+        return;
+      }
+      const res = await fetch("/api/cuenta", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, accion }),
+      });
+      const data = await res.json();
+      mostrarFeedback("fb-cuenta", data.mensaje || data.error, !res.ok);
+    }
+
+    document.getElementById("btn-pausar").addEventListener("click", () => ejecutarAccionCuenta("pausar"));
+    document.getElementById("btn-reanudar").addEventListener("click", () => ejecutarAccionCuenta("reanudar"));
+    document.getElementById("btn-eliminar").addEventListener("click", () => ejecutarAccionCuenta("eliminar"));
+
+    document.getElementById("btn-verificar-ya").addEventListener("click", async () => {
+      const email = document.getElementById("manual-email").value.trim();
+      const res = await fetch("/api/verificar-ya", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email }),
+      });
+      const data = await res.json();
+      mostrarFeedback("fb-manual", data.mensaje || data.error, !res.ok);
+    });
+  </script>
+</body>
+</html>
